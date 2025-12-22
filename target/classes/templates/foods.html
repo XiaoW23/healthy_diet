@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>食物库 - 健康饮食指南</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2ecc71;
+            --secondary-color: #27ae60;
+            --background-light: #f8f9fa;
+            --text-dark: #2c3e50;
+            --text-light: #95a5a6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background-light);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .navbar {
+            background-color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 0.5rem 0;
+        }
+
+        .navbar-brand {
+            color: var(--primary-color) !important;
+            font-weight: 600;
+            font-size: 1.5rem;
+        }
+
+        .nav-link {
+            color: var(--text-dark) !important;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link.active {
+            color: var(--primary-color) !important;
+        }
+
+        .nav-link i {
+            margin-right: 0.5rem;
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 3rem 0;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .page-header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .food-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            margin-bottom: 2rem;
+            overflow: hidden;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+            height: 100%;
+        }
+
+        .food-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+
+        .food-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-top-left-radius: 15px;
+            border-top-right-radius: 15px;
+            background-color: #f5f5f5;
+        }
+
+        .food-info {
+            padding: 1.5rem;
+            text-align: center;
+            background: white;
+        }
+
+        .food-name {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .search-box {
+            background: white;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        /* 食物列表容器底部间距 */
+        .main-content .container {
+            padding-bottom: 2rem;
+        }
+
+        .footer {
+            background-color: white;
+            padding: 2rem 0;
+            margin-top: auto;
+            box-shadow: 0 -2px 4px rgba(0,0,0,0.1);
+        }
+
+        .footer-content {
+            text-align: center;
+            color: var(--text-light);
+        }
+
+        /* 回到顶部按钮 */
+        .back-to-top {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .back-to-top:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+        }
+
+        .back-to-top.show {
+            display: flex;
+        }
+
+        @media (max-width: 768px) {
+            .page-header {
+                padding: 2rem 0;
+            }
+            .page-header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-leaf"></i>
+                健康饮食指南
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">
+                            <i class="fas fa-home"></i>主页
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/foods">
+                            <i class="fas fa-utensils"></i>食物库
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/analysis">
+                            <i class="fas fa-chart-bar"></i>营养分析
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主要内容 -->
+    <div class="main-content">
+    <!-- 页面头部 -->
+    <div class="page-header">
+        <div class="container">
+                <h1>食物营养数据库</h1>
+                <p>探索丰富的食物营养信息，做出明智的饮食选择</p>
+        </div>
+    </div>
+
+        <!-- 食物列表 -->
+    <div class="container">
+            <!-- 搜索框 -->
+            <div class="search-box">
+                <!-- 分类筛选按钮 -->
+                <div class="mb-3">
+                    <div class="btn-group" role="group" aria-label="食物分类">
+                        <button type="button" class="btn btn-outline-success active" onclick="filterByCategory('全部')">全部</button>
+                        <button type="button" class="btn btn-outline-success" onclick="filterByCategory('主食')">主食</button>
+                        <button type="button" class="btn btn-outline-success" onclick="filterByCategory('禽肉')">禽肉</button>
+                        <button type="button" class="btn btn-outline-success" onclick="filterByCategory('水产')">水产</button>
+                        <button type="button" class="btn btn-outline-success" onclick="filterByCategory('蔬菜')">蔬菜</button>
+                        <button type="button" class="btn btn-outline-success" onclick="filterByCategory('水果')">水果</button>
+                        <button type="button" class="btn btn-outline-success" onclick="filterByCategory('乳制品')">乳制品</button>
+                        <button type="button" class="btn btn-outline-success" onclick="filterByCategory('豆制品')">豆制品</button>
+                        <button type="button" class="btn btn-outline-success" onclick="filterByCategory('坚果')">坚果</button>
+                        <button type="button" class="btn btn-outline-success" onclick="filterByCategory('调味品')">调味品</button>
+                    </div>
+                </div>
+                
+                <!-- 搜索输入框 -->
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0">
+                        <i class="fas fa-search text-muted"></i>
+                    </span>
+                    <input type="text" class="form-control border-start-0" id="searchInput" 
+                           placeholder="搜索食物..." onkeyup="searchFoods()">
+                </div>
+            </div>
+
+            <!-- 食物卡片列表 -->
+            <div class="row g-4" id="foodList">
+                <div class="col-lg-3 col-md-4 col-sm-6 food-item" th:each="food : ${foods}" th:attr="data-category=${food.category}">
+                    <div class="food-card" th:onclick="'showFoodDetails(' + ${food.id} + ')'">
+                        <div class="position-relative">
+                            <img th:src="${food.imageUrl}" th:alt="${food.name}" class="food-image"
+                                 onerror="this.src='https://via.placeholder.com/400x300/cccccc/666666?text=暂无图片'">
+                            <!-- 分类标签 -->
+                            <span class="badge bg-success position-absolute top-0 end-0 m-2" th:text="${food.category}">分类</span>
+        </div>
+                        <div class="food-info">
+                            <h3 class="food-name" th:text="${food.name}">食物名称</h3>
+    </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 食物详情Modal -->
+    <div class="modal fade" id="foodDetailModal" tabindex="-1" aria-labelledby="foodDetailModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="foodDetailModalLabel">食物详情</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="foodDetailContent">
+                    <!-- 食物详情将通过AJAX动态加载到这里 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 回到顶部按钮 -->
+    <button class="back-to-top" id="backToTop" title="回到顶部">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <p class="mb-0">© 2025 健康饮食指南 - 关爱健康，从每一餐开始</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        let currentCategory = '全部';
+        
+        // 分类筛选函数
+        function filterByCategory(category) {
+            currentCategory = category;
+            
+            // 更新按钮样式
+            document.querySelectorAll('.btn-group .btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // 筛选食物
+            const foodItems = document.getElementsByClassName('food-item');
+            for (let i = 0; i < foodItems.length; i++) {
+                const itemCategory = foodItems[i].getAttribute('data-category');
+                if (category === '全部' || itemCategory === category) {
+                    foodItems[i].style.display = "";
+                } else {
+                    foodItems[i].style.display = "none";
+                }
+            }
+            
+            // 清空搜索框
+            document.getElementById('searchInput').value = '';
+        }
+        
+        // 搜索函数
+        function searchFoods() {
+            const input = document.getElementById('searchInput');
+            const filter = input.value.toLowerCase();
+            const foodItems = document.getElementsByClassName('food-item');
+            
+            for (let i = 0; i < foodItems.length; i++) {
+                const foodName = foodItems[i].getElementsByClassName('food-name')[0].textContent;
+                const itemCategory = foodItems[i].getAttribute('data-category');
+                
+                // 同时考虑分类和搜索
+                const matchesCategory = currentCategory === '全部' || itemCategory === currentCategory;
+                const matchesSearch = foodName.toLowerCase().indexOf(filter) > -1;
+                
+                if (matchesCategory && matchesSearch) {
+                    foodItems[i].style.display = "";
+                } else {
+                    foodItems[i].style.display = "none";
+                }
+            }
+        }
+
+        function showFoodDetails(foodId) {
+            // 使用AJAX加载食物详情
+            $.get('/api/foods/' + foodId, function(data) {
+                // 更新Modal内容
+                $('#foodDetailContent').html(`
+                    <div class="food-detail">
+                        <div class="text-center mb-4">
+                            <img src="${data.imageUrl || 'https://via.placeholder.com/400x300/cccccc/666666?text=暂无图片'}" 
+                                 alt="${data.name}" 
+                                 class="img-fluid rounded" 
+                                 style="max-height: 300px;">
+                        </div>
+                        <h3 class="mb-3">${data.name}</h3>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5>营养成分 <small class="text-muted">(每${data.unit})</small></h5>
+                                <ul class="list-unstyled">
+                                    <li><i class="fas fa-fire text-danger me-2"></i>热量：<strong>${data.calories}千卡</strong></li>
+                                    <li><i class="fas fa-drumstick-bite text-warning me-2"></i>蛋白质：<strong>${data.protein}g</strong></li>
+                                    <li><i class="fas fa-bread-slice text-info me-2"></i>碳水化合物：<strong>${data.carbohydrates}g</strong></li>
+                                    <li><i class="fas fa-cheese text-warning me-2"></i>脂肪：<strong>${data.fat}g</strong></li>
+                                    <li><i class="fas fa-lemon text-success me-2"></i>维生素C：<strong>${data.vitaminC || 0}mg</strong></li>
+                                    <li><i class="fas fa-seedling text-success me-2"></i>膳食纤维：<strong>${data.dietaryFiber || 0}g</strong></li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h5>健康建议</h5>
+                                <div class="health-tips">
+                                    ${data.healthTips ? data.healthTips.split('\n').map(tip => 
+                                        tip ? `<p class="mb-2">${tip}</p>` : ''
+                                    ).join('') : '<p class="text-muted">暂无相关建议</p>'}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `);
+                
+                // 显示Modal
+                new bootstrap.Modal(document.getElementById('foodDetailModal')).show();
+            });
+        }
+
+        // 回到顶部按钮功能
+        const backToTopBtn = document.getElementById('backToTop');
+        
+        // 监听页面滚动
+        window.addEventListener('scroll', function() {
+            if (window.pageYOffset > 300) {
+                backToTopBtn.classList.add('show');
+            } else {
+                backToTopBtn.classList.remove('show');
+            }
+        });
+        
+        // 点击按钮回到顶部
+        backToTopBtn.addEventListener('click', function() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+    </script>
+</body>
+</html> 

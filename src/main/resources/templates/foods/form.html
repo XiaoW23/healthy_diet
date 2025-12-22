@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>食物表单</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+</head>
+<body>
+    <div class="container mt-5">
+        <h2 th:text="${food.id == null ? '添加新食物' : '编辑食物'}"></h2>
+        
+        <form th:action="${food.id == null ? '/foods' : '/foods/' + food.id}" 
+              th:object="${food}" method="post">
+            
+            <div class="form-group">
+                <label for="name">食物名称</label>
+                <input type="text" class="form-control" id="name" th:field="*{name}" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="imageUrl">图片URL</label>
+                <input type="url" class="form-control" id="imageUrl" th:field="*{imageUrl}">
+            </div>
+            
+            <div class="form-group">
+                <label for="category">分类</label>
+                <select class="form-control" id="category" th:field="*{category}">
+                    <option value="">-- 选择分类 --</option>
+                    <option th:each="category : ${categories}"
+                            th:value="${category.id}"
+                            th:text="${category.name}"></option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="calories">卡路里 (kcal)</label>
+                <input type="number" step="0.1" class="form-control" id="calories" th:field="*{calories}" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="protein">蛋白质 (g)</label>
+                <input type="number" step="0.1" class="form-control" id="protein" th:field="*{protein}" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="carbohydrates">碳水化合物 (g)</label>
+                <input type="number" step="0.1" class="form-control" id="carbohydrates" th:field="*{carbohydrates}" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="fat">脂肪 (g)</label>
+                <input type="number" step="0.1" class="form-control" id="fat" th:field="*{fat}" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="description">描述</label>
+                <textarea class="form-control" id="description" th:field="*{description}" rows="3"></textarea>
+            </div>
+            
+            <button type="submit" class="btn btn-primary">保存</button>
+            <a href="/foods" class="btn btn-secondary">返回</a>
+        </form>
+    </div>
+    
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+</body>
+</html> 
